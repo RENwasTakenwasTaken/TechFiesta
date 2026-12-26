@@ -1,0 +1,257 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>ThingsBoard architecture, as installed on this laptop</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .h1 { font-size: 26px; font-weight: 700; fill: #1b1f2e; }
+      .sub { font-size: 14px; fill: #555; }
+      .head { font-size: 12px; font-weight: 700; fill: #777; letter-spacing: 1px; }
+      .ctitle { font-size: 14px; font-weight: 700; fill: #1F2547; }
+      .csub { font-size: 11.5px; fill: #5a6080; }
+      .b { font-size: 13px; font-weight: 700; }
+      .t { font-size: 12px; fill: #444; }
+      .tiny { font-size: 10.5px; fill: #666; }
+      .note { font-size: 11.5px; fill: #666; font-style: italic; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .flow { stroke: #555; stroke-width: 1.6; fill: none; }
+      .dev { fill: #E8F1FB; stroke: #2F6FB3; stroke-width: 1.4; }
+      .devtxt { fill: #12385E; }
+      .tb { fill: #EEF0F7; stroke: #4B5794; stroke-width: 1.4; }
+      .chip { fill: #ffffff; stroke: #4B5794; stroke-width: 1.2; }
+      .tbtxt { fill: #1F2547; }
+      .mine { fill: #F4EEFC; stroke: #7A4FC9; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .minetxt { fill: #3D2470; }
+      .db { fill: #E7F5EC; stroke: #2E8B57; stroke-width: 1.4; }
+      .dbtxt { fill: #174A2E; }
+      .ppl { fill: #FFF3E3; stroke: #C77A12; stroke-width: 1.4; }
+      .ppltxt { fill: #5E3A06; }
+      .off { fill: #F2F2F2; stroke: #A0A0A0; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .offtxt { fill: #808080; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="920" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="30" y="48" class="h1">ThingsBoard architecture, as installed on this laptop</text>
+  <text x="30" y="74" class="sub">One Java 17 process (“monolith”) plus PostgreSQL 18. Ports and switches are the values in your conf\thingsboard.yml.</text>
+
+  <!-- ================= Left column: outside ThingsBoard ================= -->
+  <text x="30" y="200" class="head">DEVICES</text>
+
+  <rect x="30" y="215" width="220" height="56" rx="8" class="dev"/>
+  <text x="44" y="238" class="b devtxt">MQTT devices</text>
+  <text x="44" y="258" class="t devtxt">e.g. a Python vitals simulator</text>
+
+  <rect x="30" y="283" width="220" height="56" rx="8" class="dev"/>
+  <text x="44" y="306" class="b devtxt">HTTP clients</text>
+  <text x="44" y="326" class="t devtxt">POST JSON with a device token</text>
+
+  <rect x="30" y="351" width="220" height="56" rx="8" class="dev"/>
+  <text x="44" y="374" class="b devtxt">LwM2M devices</text>
+  <text x="44" y="394" class="t devtxt">none in this project</text>
+
+  <rect x="30" y="419" width="220" height="40" rx="8" class="off"/>
+  <text x="44" y="444" class="t offtxt">CoAP, SNMP, Edge devices</text>
+
+  <text x="30" y="700" class="head">PEOPLE</text>
+  <rect x="30" y="712" width="220" height="90" rx="8" class="ppl"/>
+  <text x="46" y="740" class="b ppltxt">Your browser</text>
+  <text x="46" y="761" class="t ppltxt mono">http://localhost:8080</text>
+  <text x="46" y="782" class="t ppltxt">login: tenant@thingsboard.org</text>
+  <text x="30" y="824" class="note">HTTP + WebSocket on port 8080</text>
+
+  <!-- ================= ThingsBoard server container ================= -->
+  <rect x="290" y="100" width="800" height="780" rx="14" fill="#F7F8FC" stroke="#C5CAE0" stroke-width="1.5"/>
+  <text x="310" y="129"><tspan class="ctitle" font-size="15px">ThingsBoard server</tspan><tspan class="csub" font-size="13px" dx="10">·  Windows service “thingsboard”  ·  lib\thingsboard.jar  ·  Java 17</tspan></text>
+
+  <!-- Column A: transport layer -->
+  <rect x="310" y="160" width="210" height="310" rx="10" class="tb"/>
+  <text x="325" y="185" class="ctitle">Transport layer</text>
+  <text x="325" y="202" class="csub">turns device payloads into messages</text>
+
+  <rect x="322" y="215" width="186" height="56" rx="8" class="chip"/>
+  <text x="334" y="238" class="b tbtxt">MQTT</text>
+  <text x="334" y="258" class="t">port 1883 · on</text>
+
+  <rect x="322" y="283" width="186" height="56" rx="8" class="chip"/>
+  <text x="334" y="306" class="b tbtxt">HTTP device API</text>
+  <text x="334" y="326" class="t">/api/v1 · port 8080 · on</text>
+
+  <rect x="322" y="351" width="186" height="56" rx="8" class="chip"/>
+  <text x="334" y="374" class="b tbtxt">LwM2M</text>
+  <text x="334" y="394" class="t">UDP 5685 · on, unused</text>
+
+  <rect x="322" y="419" width="186" height="40" rx="8" class="off"/>
+  <text x="334" y="444" class="t offtxt">CoAP · SNMP · Edge: off</text>
+
+  <!-- Column B: queue -->
+  <rect x="550" y="160" width="210" height="310" rx="10" class="tb"/>
+  <text x="565" y="185" class="ctitle">Message queue</text>
+  <text x="565" y="202" class="csub">in-memory · TB_QUEUE_TYPE</text>
+
+  <rect x="562" y="215" width="186" height="110" rx="8" class="chip"/>
+  <text x="574" y="238" class="b tbtxt mono">tb_rule_engine</text>
+  <text x="574" y="258" class="t">queues for the rule engine:</text>
+  <text x="574" y="277" class="t">Main · HighPriority ·</text>
+  <text x="574" y="295" class="t">SequentialByOriginator</text>
+
+  <rect x="562" y="337" width="186" height="74" rx="8" class="chip"/>
+  <text x="574" y="360" class="b tbtxt mono">tb_core</text>
+  <text x="574" y="380" class="t">device sessions, activity,</text>
+  <text x="574" y="398" class="t">entity events</text>
+
+  <text x="565" y="448" class="note">Cluster setups use Kafka</text>
+
+  <!-- Column C: rule engine -->
+  <rect x="790" y="160" width="280" height="310" rx="10" class="tb"/>
+  <text x="805" y="185" class="ctitle">Rule engine</text>
+  <text x="805" y="202" class="csub">Root Rule Chain, run by actors</text>
+
+  <rect x="840" y="215" width="180" height="38" rx="8" class="mine"/>
+  <text x="930" y="239" class="b minetxt" font-size="12px" text-anchor="middle">Generator · your simulator</text>
+
+  <rect x="840" y="273" width="180" height="38" rx="8" class="chip"/>
+  <text x="930" y="297" class="b tbtxt" font-size="12.5px" text-anchor="middle">Message Type Switch</text>
+
+  <rect x="800" y="351" width="128" height="38" rx="8" class="chip"/>
+  <text x="864" y="375" class="b tbtxt" font-size="12px" text-anchor="middle">Save Timeseries</text>
+
+  <rect x="938" y="351" width="122" height="38" rx="8" class="chip"/>
+  <text x="999" y="375" class="b tbtxt" font-size="12px" text-anchor="middle">Save Attributes</text>
+
+  <text x="931" y="414" class="note" font-size="11px" text-anchor="middle">Other nodes: alarms,</text>
+  <text x="931" y="429" class="note" font-size="11px" text-anchor="middle">scripts (TBEL/JS),</text>
+  <text x="931" y="444" class="note" font-size="11px" text-anchor="middle">REST call, RPC …</text>
+
+  <!-- Row 2 left: core services -->
+  <rect x="310" y="500" width="450" height="140" rx="10" class="tb"/>
+  <text x="325" y="525" class="ctitle">Core services</text>
+  <text x="430" y="525" class="csub">reads the tb_core queue</text>
+
+  <rect x="325" y="538" width="205" height="40" rx="8" class="chip"/>
+  <text x="427" y="563" class="t tbtxt" text-anchor="middle">Device state &amp; sessions</text>
+  <rect x="540" y="538" width="205" height="40" rx="8" class="chip"/>
+  <text x="642" y="563" class="t tbtxt" text-anchor="middle">Entities &amp; users</text>
+  <rect x="325" y="588" width="205" height="40" rx="8" class="chip"/>
+  <text x="427" y="613" class="t tbtxt" text-anchor="middle">Alarms</text>
+  <rect x="540" y="588" width="205" height="40" rx="8" class="chip"/>
+  <text x="642" y="613" class="t tbtxt" text-anchor="middle">Live subscriptions</text>
+
+  <!-- Row 3 left: web layer -->
+  <rect x="310" y="670" width="450" height="190" rx="10" class="tb"/>
+  <text x="325" y="695" class="ctitle">Web layer · Tomcat, port 8080</text>
+
+  <rect x="325" y="712" width="130" height="56" rx="8" class="chip"/>
+  <text x="390" y="736" class="b tbtxt" text-anchor="middle">REST API</text>
+  <text x="390" y="755" class="t mono" text-anchor="middle">/api/…</text>
+  <rect x="470" y="712" width="130" height="56" rx="8" class="chip"/>
+  <text x="535" y="736" class="b tbtxt" text-anchor="middle">WebSocket</text>
+  <text x="535" y="755" class="t mono" text-anchor="middle">/api/ws</text>
+  <rect x="615" y="712" width="130" height="56" rx="8" class="chip"/>
+  <text x="680" y="736" class="b tbtxt" text-anchor="middle">Web UI</text>
+  <text x="680" y="755" class="t" text-anchor="middle">Angular app</text>
+
+  <text x="325" y="800" class="note">The browser loads the UI, then uses REST for pages</text>
+  <text x="325" y="817" class="note">and the WebSocket for live values.</text>
+
+  <!-- Column C lower: data access -->
+  <rect x="790" y="500" width="280" height="360" rx="10" class="tb"/>
+  <text x="805" y="525" class="ctitle">Data access (DAO)</text>
+
+  <rect x="805" y="545" width="250" height="50" rx="8" class="chip"/>
+  <text x="818" y="566" class="b tbtxt">Caffeine cache</text>
+  <text x="818" y="584" class="t">in-process; no Redis needed</text>
+  <rect x="805" y="607" width="250" height="50" rx="8" class="chip"/>
+  <text x="818" y="628" class="b tbtxt">Time series (SQL)</text>
+  <text x="818" y="646" class="t mono">DATABASE_TS_TYPE = sql</text>
+  <rect x="805" y="669" width="250" height="50" rx="8" class="chip"/>
+  <text x="818" y="690" class="b tbtxt">Entities (JPA)</text>
+  <text x="818" y="708" class="t">devices, rule chains, users …</text>
+  <rect x="805" y="731" width="250" height="50" rx="8" class="chip"/>
+  <text x="818" y="752" class="b tbtxt">Alarms &amp; attributes</text>
+  <text x="818" y="770" class="t">same PostgreSQL database</text>
+
+  <text x="805" y="815" class="note">Bigger setups move time series to</text>
+  <text x="805" y="832" class="note">Cassandra or TimescaleDB</text>
+
+  <!-- ================= Right column ================= -->
+  <!-- Legend -->
+  <rect x="1130" y="160" width="240" height="250" rx="10" fill="#ffffff" stroke="#d8d8d8"/>
+  <text x="1146" y="185" class="ctitle">Legend</text>
+  <rect x="1146" y="198" width="24" height="14" rx="3" class="dev"/><text x="1180" y="210" class="t">Devices &amp; clients</text>
+  <rect x="1146" y="228" width="24" height="14" rx="3" class="tb"/><text x="1180" y="240" class="t">ThingsBoard component</text>
+  <rect x="1146" y="258" width="24" height="14" rx="3" class="mine"/><text x="1180" y="270" class="t">Added by you</text>
+  <rect x="1146" y="288" width="24" height="14" rx="3" class="db"/><text x="1180" y="300" class="t">Storage</text>
+  <rect x="1146" y="318" width="24" height="14" rx="3" class="ppl"/><text x="1180" y="330" class="t">People (browser)</text>
+  <rect x="1146" y="348" width="24" height="14" rx="3" class="off"/><text x="1180" y="360" class="t">Switched off</text>
+  <line x1="1146" y1="385" x2="1170" y2="385" class="flow" marker-end="url(#arrow)"/><text x="1180" y="390" class="t">Messages / data flow</text>
+
+  <!-- PostgreSQL -->
+  <rect x="1130" y="600" width="240" height="260" rx="10" class="db"/>
+  <text x="1146" y="628" class="ctitle dbtxt" font-size="15px">PostgreSQL 18</text>
+  <text x="1146" y="648" class="t dbtxt mono">postgresql-x64-18</text>
+  <text x="1146" y="666" class="t dbtxt">port 5432 · database thingsboard</text>
+  <line x1="1146" y1="680" x2="1354" y2="680" stroke="#2E8B57" stroke-opacity="0.4"/>
+  <text x="1146" y="702" class="t dbtxt"><tspan class="mono" font-weight="700">ts_kv</tspan> — telemetry history</text>
+  <text x="1146" y="724" class="t dbtxt"><tspan class="mono" font-weight="700">ts_kv_latest</tspan> — latest values</text>
+  <text x="1146" y="746" class="t dbtxt"><tspan class="mono" font-weight="700">attribute_kv</tspan> — attributes</text>
+  <text x="1146" y="768" class="t dbtxt"><tspan class="mono" font-weight="700">alarm</tspan> — alarms</text>
+  <text x="1146" y="790" class="t dbtxt mono">device, asset, dashboard,</text>
+  <text x="1146" y="810" class="t dbtxt mono">rule_chain, tb_user, …</text>
+  <text x="1146" y="830" class="t dbtxt">(entities)</text>
+
+  <!-- ================= Arrows ================= -->
+  <!-- devices -> transports -->
+  <line x1="250" y1="243" x2="320" y2="243" class="flow" marker-end="url(#arrow)"/>
+  <line x1="250" y1="311" x2="320" y2="311" class="flow" marker-end="url(#arrow)"/>
+  <line x1="250" y1="379" x2="320" y2="379" class="flow" marker-end="url(#arrow)"/>
+  <line x1="250" y1="439" x2="320" y2="439" stroke="#A0A0A0" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+  <!-- transports -> queue topics -->
+  <line x1="520" y1="270" x2="560" y2="270" class="flow" marker-end="url(#arrow)"/>
+  <line x1="520" y1="374" x2="560" y2="374" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- tb_rule_engine -> Message Type Switch -->
+  <line x1="748" y1="292" x2="838" y2="292" class="flow" marker-end="url(#arrow)"/>
+  <!-- generator -> switch -->
+  <line x1="930" y1="253" x2="930" y2="271" class="flow" marker-end="url(#arrow)"/>
+  <!-- switch -> save nodes -->
+  <line x1="875" y1="311" x2="875" y2="349" class="flow" marker-end="url(#arrow)"/>
+  <text x="880" y="336" class="tiny">telemetry</text>
+  <line x1="985" y1="311" x2="985" y2="349" class="flow" marker-end="url(#arrow)"/>
+  <text x="990" y="336" class="tiny">attributes</text>
+
+  <!-- save nodes -> DAO -->
+  <line x1="864" y1="389" x2="864" y2="498" class="flow" marker-end="url(#arrow)"/>
+  <line x1="999" y1="389" x2="999" y2="498" class="flow" marker-end="url(#arrow)"/>
+  <text x="870" y="488" class="tiny">store</text>
+  <text x="1005" y="488" class="tiny">store</text>
+
+  <!-- tb_core -> core services -->
+  <line x1="712" y1="411" x2="712" y2="498" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- DAO notifies live subscriptions -->
+  <line x1="790" y1="608" x2="747" y2="608" class="flow" marker-end="url(#arrow)"/>
+  <text x="751" y="600" class="tiny">notify</text>
+
+  <!-- live subscriptions -> WebSocket -->
+  <line x1="580" y1="628" x2="580" y2="710" class="flow" marker-end="url(#arrow)"/>
+  <text x="586" y="660" class="tiny">push</text>
+
+  <!-- REST <-> core -->
+  <line x1="390" y1="668" x2="390" y2="642" class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="396" y="660" class="tiny">API calls</text>
+
+  <!-- browser <-> web layer -->
+  <line x1="252" y1="757" x2="308" y2="757" class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- DAO -> PostgreSQL -->
+  <line x1="1070" y1="730" x2="1128" y2="730" class="flow" marker-end="url(#arrow)"/>
+  <text x="1080" y="722" class="tiny">JDBC</text>
+
+  <!-- Footer -->
+  <text x="30" y="905" class="note">ThingsBoard 4.3.1.9 with your settings: service type monolith, in-memory queue, Caffeine cache, SQL time series. Queue, table and node names are from the ThingsBoard source.</text>
+</svg>

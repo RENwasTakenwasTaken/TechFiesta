@@ -1,0 +1,60 @@
+// Vitals simulator with one condition at a time. Script of the "Vitals simulator" generator node.
+//
+// COMPRESSED TIME: one reading per second, and each reading stands for ONE MINUTE.
+// Every 80 readings one vital goes wrong, in this order, then the cycle repeats:
+//   heart rate up, breathing rate up, SpO2 down, systolic BP down, temperature up
+//   minute 0-29 normal | 30-59 slowly worsens | 60-69 stays bad | 70-79 recovers
+var episodes = true;      // false = healthy readings only (used to learn the baseline)
+
+var names = ["heart rate", "breathing rate", "SpO2", "systolic BP", "temperature"];
+var usual = [76.0, 15.0, 97.0, 122.0, 36.8];   // healthy average
+var sd    = [3.0, 1.0, 0.5, 4.0, 0.12];        // healthy spread
+var link  = [0.8, 0.8, -0.4, 0.5, 0.3];        // how strongly each follows the shared "body load"
+var peak  = [45.0, 11.0, -8.5, -36.0, 2.6];    // how far each one moves in its condition
+
+// Bell-curve random number (Box-Muller)
+function gauss() {
+    return Math.sqrt(-2.0 * Math.log(1.0 - Math.random())) * Math.cos(6.283185307 * Math.random());
+}
+
+var tick = prevMetadata.tick != null ? parseInt(prevMetadata.tick) + 1 : 0;
+var load = prevMetadata.load != null ? parseDouble(prevMetadata.load) : 0.0;
+// Shared factor: makes heart rate and breathing rise together, so there IS a relationship to learn
+load = 0.7 * load + 0.714 * gauss();
+
+var minute = tick % 80;
+var which = ((tick - minute) / 80) % 5;
+var since = minute - 30;                       // minutes since the condition began
+var size = 0.0;                                // 0 = healthy, 1 = full condition
+if (episodes && since >= 0) {
+    if (since < 30) { size = (since + 1) / 30.0; }
+    else if (since < 40) { size = 1.0; }
+    else { size = 1.0 - (since - 39) / 10.0; }
+}
+
+var v = [];
+for (var i = 0; i < 5; i++) {
+    var own = Math.sqrt(1.0 - link[i] * link[i]) * gauss();
+    var x = usual[i] + sd[i] * (link[i] * load + own);
+    if (i == which) { x = x + peak[i] * size; }
+    v.push(x);
+}
+if (v[2] > 100.0) { v[2] = 100.0; }
+
+var active = episodes && since >= 0;
+var truth = active ? names[which] : "none";
+var event = "";
+if (active && since == 0) { event = "CONDITION STARTS: " + names[which]; }
+if (active && since == 40) { event = "condition ends, recovering: " + names[which]; }
+
+return {
+    msg: {
+        heartRate: toFixed(v[0], 0), respRate: toFixed(v[1], 1), spo2: toFixed(v[2], 1),
+        systolicBP: toFixed(v[3], 0), temperature: toFixed(v[4], 2),
+        onOxygen: false, consciousness: "A"
+    },
+    // truth/since are the answer key for the console only. No method reads them.
+    metadata: { source: "vitals-simulator", ts: "" + Date.now(), tick: "" + tick, load: "" + load,
+                truth: truth, since: "" + since, event: event },
+    msgType: "POST_TELEMETRY_REQUEST"
+};

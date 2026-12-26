@@ -1,0 +1,32 @@
+// ---- NEWS2: fixed hospital scoring table. Looks at the current reading only. ----
+// Alert when any single vital scores 3, or the total is 5 or more.
+function points(i, x) {
+    if (i == 0) { if (x <= 40) return 3; if (x <= 50) return 1; if (x <= 90) return 0; if (x <= 110) return 1; if (x <= 130) return 2; return 3; }
+    if (i == 1) { if (x < 8.5) return 3; if (x < 11.5) return 1; if (x < 20.5) return 0; if (x < 24.5) return 2; return 3; }
+    if (i == 2) { if (x < 91.5) return 3; if (x < 93.5) return 2; if (x < 95.5) return 1; return 0; }
+    if (i == 3) { if (x <= 90) return 3; if (x <= 100) return 2; if (x <= 110) return 1; if (x < 220) return 0; return 3; }
+    if (x < 35.05) return 3; if (x < 36.05) return 1; if (x < 38.05) return 0; if (x < 39.05) return 1; return 2;
+}
+var flags = [];
+var score = 0;
+var top = 0;
+var topPts = -1;
+for (var b = 0; b < 5 && b < n; b++) {
+    var total = 0;
+    var worst = 0;
+    for (var i = 0; i < 5; i++) {
+        var s = series[i];
+        var pt = points(i, s[s.length - 1 - b]);
+        total = total + pt;
+        if (pt > worst) { worst = pt; }
+        if (b == 0 && pt > topPts) { topPts = pt; top = i; }
+    }
+    if (b == 0) { score = total; }
+    flags.push(total >= 5 || worst >= 3);
+}
+var state = decide(flags, 1);
+var cur = series[top];
+var reason = "score " + score + ", " + names[top] + " " + cur[cur.length - 1] + " gives " + topPts + " points";
+var severity = score >= 7 ? "CRITICAL" : "MAJOR";   // kept outside { }: TBEL misreads ?: in a map
+return { msg: { news2: score }, metadata: { method: "NEWS2", state: state, severity: severity,
+    reason: reason, ts: metadata.ts, truth: metadata.truth, since: metadata.since }, msgType: "POST_TELEMETRY_REQUEST" };

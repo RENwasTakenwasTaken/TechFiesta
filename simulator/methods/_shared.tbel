@@ -1,0 +1,33 @@
+// ---- Shared start of every method (added by deploy_demo.py) ----
+// series[i] = the last 40 readings of vital i, oldest first. base = this patient's own baseline.
+var keys = ["heartRate", "respRate", "spo2", "systolicBP", "temperature"];
+var names = ["heart rate", "breathing rate", "SpO2", "systolic BP", "temperature"];
+var base = JSON.parse(metadata.ss_baseline);
+var mean = base.mean;
+var sd = base.sd;
+var series = [];
+var n = 40;
+for (var i = 0; i < 5; i++) {
+    var k = keys[i];
+    var pts = metadata[k] != null ? JSON.parse(metadata[k]) : [];
+    var vals = [];
+    var lastTs = 0L;
+    for (var j = 0; j < pts.length; j++) {
+        var p = pts[j];
+        vals.push(p.value * 1.0);
+        lastTs = p.ts;
+    }
+    if (lastTs < parseLong(metadata.ts)) { vals.push(msg[k] * 1.0); }
+    series.push(vals);
+    if (vals.length < n) { n = vals.length; }
+}
+
+// Raise after `need` flagged readings in a row; clear only after 5 calm ones; otherwise hold.
+// flags[0] is the newest reading. This is what stops an alert flickering on and off.
+function decide(flags, need) {
+    var run = 0;
+    while (run < flags.length && flags[run]) { run = run + 1; }
+    if (run >= need) { return "RAISE"; }
+    for (var q = 0; q < flags.length; q++) { if (flags[q]) { return "HOLD"; } }
+    return flags.length >= 5 ? "CLEAR" : "HOLD";
+}

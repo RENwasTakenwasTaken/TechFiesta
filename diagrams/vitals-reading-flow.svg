@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="690" viewBox="0 0 1400 690" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How one vitals reading travels through ThingsBoard</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arrowP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A4FC9"/>
+    </marker>
+    <style>
+      .h1 { font-size: 26px; font-weight: 700; fill: #1b1f2e; }
+      .sub { font-size: 14px; fill: #555; }
+      .ctitle { font-size: 14px; font-weight: 700; }
+      .t { font-size: 12px; fill: #444; }
+      .note { font-size: 11.5px; fill: #666; font-style: italic; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .flow { stroke: #555; stroke-width: 1.8; fill: none; }
+      .pflow { stroke: #7A4FC9; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+      .dev { fill: #E8F1FB; stroke: #2F6FB3; stroke-width: 1.4; }
+      .devtxt { fill: #12385E; }
+      .tb { fill: #ffffff; stroke: #4B5794; stroke-width: 1.4; }
+      .tbtxt { fill: #1F2547; }
+      .mine { fill: #F4EEFC; stroke: #7A4FC9; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .minetxt { fill: #3D2470; }
+      .ppl { fill: #FFF3E3; stroke: #C77A12; stroke-width: 1.4; }
+      .ppltxt { fill: #5E3A06; }
+      .badge-dev { fill: #2F6FB3; }
+      .badge-tb { fill: #4B5794; }
+      .badge-ppl { fill: #C77A12; }
+      .badgetxt { font-size: 13px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="690" fill="#ffffff"/>
+
+  <text x="30" y="48" class="h1">How one vitals reading travels through ThingsBoard</text>
+  <text x="30" y="74" class="sub">Solid boxes run today. Dashed purple boxes are the layers your project adds.</text>
+
+  <!-- Inside-ThingsBoard panel -->
+  <rect x="240" y="100" width="910" height="500" rx="14" fill="#F7F8FC" stroke="#C5CAE0" stroke-width="1.5"/>
+  <text x="258" y="124" class="ctitle" fill="#4B5794" font-size="13px">Inside ThingsBoard (one Java process)</text>
+
+  <!-- Stage 1: device -->
+  <rect x="30" y="150" width="190" height="124" rx="10" class="dev"/>
+  <circle cx="54" cy="150" r="14" class="badge-dev"/><text x="54" y="155" class="badgetxt" text-anchor="middle">1</text>
+  <text x="46" y="186" class="ctitle devtxt">Patient device</text>
+  <text x="46" y="208" class="t devtxt">sends JSON over MQTT to</text>
+  <text x="46" y="226" class="t devtxt mono" font-size="11px">v1/devices/me/telemetry</text>
+  <text x="46" y="244" class="t devtxt">username = device token</text>
+
+  <!-- Stage 2: MQTT transport -->
+  <rect x="262" y="150" width="190" height="124" rx="10" class="tb"/>
+  <circle cx="286" cy="150" r="14" class="badge-tb"/><text x="286" y="155" class="badgetxt" text-anchor="middle">2</text>
+  <text x="278" y="186" class="ctitle tbtxt">MQTT transport</text>
+  <text x="278" y="208" class="t">port 1883</text>
+  <text x="278" y="226" class="t">token → device Bed 01</text>
+  <text x="278" y="244" class="t">wraps it as a message:</text>
+  <text x="278" y="262" class="t mono" font-size="10.5px">POST_TELEMETRY_REQUEST</text>
+
+  <!-- Stage 3: queue -->
+  <rect x="484" y="150" width="190" height="124" rx="10" class="tb"/>
+  <circle cx="508" cy="150" r="14" class="badge-tb"/><text x="508" y="155" class="badgetxt" text-anchor="middle">3</text>
+  <text x="500" y="186" class="ctitle tbtxt">Queue</text>
+  <text x="500" y="208" class="t mono" font-size="11px">tb_rule_engine · Main</text>
+  <text x="500" y="226" class="t">in-memory, keeps order,</text>
+  <text x="500" y="244" class="t">absorbs bursts</text>
+
+  <!-- Stage 4: root rule chain -->
+  <rect x="706" y="150" width="190" height="124" rx="10" class="tb"/>
+  <circle cx="730" cy="150" r="14" class="badge-tb"/><text x="730" y="155" class="badgetxt" text-anchor="middle">4</text>
+  <text x="722" y="186" class="ctitle tbtxt">Root Rule Chain</text>
+  <text x="722" y="208" class="t">Message Type Switch</text>
+  <text x="722" y="226" class="t">sends “Post telemetry”</text>
+  <text x="722" y="244" class="t">to the next node</text>
+
+  <!-- Stage 5: save timeseries -->
+  <rect x="928" y="150" width="190" height="124" rx="10" class="tb"/>
+  <circle cx="952" cy="150" r="14" class="badge-tb"/><text x="952" y="155" class="badgetxt" text-anchor="middle">5</text>
+  <text x="944" y="186" class="ctitle tbtxt">Save Timeseries</text>
+  <text x="944" y="208" class="t"><tspan class="mono">ts_kv</tspan>: full history</text>
+  <text x="944" y="226" class="t"><tspan class="mono">ts_kv_latest</tspan>: newest</text>
+  <text x="944" y="244" class="t">in PostgreSQL, then</text>
+  <text x="944" y="262" class="t">notifies subscribers</text>
+
+  <!-- Stage 6: dashboard -->
+  <rect x="1180" y="150" width="190" height="124" rx="10" class="ppl"/>
+  <circle cx="1204" cy="150" r="14" class="badge-ppl"/><text x="1204" y="155" class="badgetxt" text-anchor="middle">6</text>
+  <text x="1196" y="186" class="ctitle ppltxt">Dashboard</text>
+  <text x="1196" y="208" class="t ppltxt">browser, port 8080</text>
+  <text x="1196" y="226" class="t ppltxt">WebSocket pushes the</text>
+  <text x="1196" y="244" class="t ppltxt">new values instantly</text>
+
+  <!-- main arrows -->
+  <line x1="220" y1="212" x2="260" y2="212" class="flow" marker-end="url(#arrow)"/>
+  <line x1="452" y1="212" x2="482" y2="212" class="flow" marker-end="url(#arrow)"/>
+  <line x1="674" y1="212" x2="704" y2="212" class="flow" marker-end="url(#arrow)"/>
+  <line x1="896" y1="212" x2="926" y2="212" class="flow" marker-end="url(#arrow)"/>
+  <line x1="1118" y1="212" x2="1178" y2="212" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Generator (today) -->
+  <rect x="262" y="300" width="400" height="62" rx="10" class="tb"/>
+  <text x="278" y="326" class="ctitle tbtxt" font-size="13px">Generator node: your simulator today</text>
+  <text x="278" y="346" class="t">starts at step 4, so it skips MQTT and the queue</text>
+  <polyline points="662,331 740,331 740,276" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Project additions: bus from the rule chain -->
+  <polyline points="830,274 830,400" class="pflow"/>
+  <line x1="397" y1="400" x2="977" y2="400" class="pflow"/>
+  <line x1="397" y1="400" x2="397" y2="428" class="pflow" marker-end="url(#arrowP)"/>
+  <line x1="687" y1="400" x2="687" y2="428" class="pflow" marker-end="url(#arrowP)"/>
+  <line x1="977" y1="400" x2="977" y2="428" class="pflow" marker-end="url(#arrowP)"/>
+  <text x="842" y="392" class="note" fill="#7A4FC9">inserted between the switch and Save Timeseries</text>
+
+  <rect x="262" y="430" width="270" height="140" rx="10" class="mine"/>
+  <text x="278" y="458" class="ctitle minetxt">NEWS2 scoring</text>
+  <text x="278" y="480" class="t minetxt">Script node (TBEL) turns the</text>
+  <text x="278" y="498" class="t minetxt">7 vitals into a news2 score</text>
+  <text x="278" y="516" class="t minetxt">(0–20), saved as telemetry</text>
+
+  <rect x="552" y="430" width="270" height="140" rx="10" class="mine"/>
+  <text x="568" y="458" class="ctitle minetxt">Layered alarms</text>
+  <text x="568" y="480" class="t minetxt">Create Alarm node escalates</text>
+  <text x="568" y="498" class="t minetxt">WARNING → MAJOR → CRITICAL</text>
+  <text x="568" y="516" class="t minetxt">Deduplication node cuts</text>
+  <text x="568" y="534" class="t minetxt">repeat alerts (alarm fatigue)</text>
+
+  <rect x="842" y="430" width="270" height="140" rx="10" class="mine"/>
+  <text x="858" y="458" class="ctitle minetxt">Trend prediction</text>
+  <text x="858" y="480" class="t minetxt">REST API Call node sends recent</text>
+  <text x="858" y="498" class="t minetxt">values to your Python service,</text>
+  <text x="858" y="516" class="t minetxt">which answers e.g.</text>
+  <text x="858" y="534" class="t minetxt">“SpO2 &lt; 90% in ~25 min”</text>
+
+  <!-- Ward grid -->
+  <line x1="1275" y1="274" x2="1275" y2="428" class="pflow" marker-end="url(#arrowP)"/>
+  <rect x="1180" y="430" width="190" height="140" rx="10" class="mine"/>
+  <text x="1196" y="458" class="ctitle minetxt">Ward alert grid</text>
+  <text x="1196" y="480" class="t minetxt">dashboard of all beds,</text>
+  <text x="1196" y="498" class="t minetxt">coloured by NEWS2</text>
+  <text x="1196" y="516" class="t minetxt">and active alarms</text>
+
+  <!-- Footer -->
+  <text x="30" y="636" class="note">HTTP devices enter the same way at step 2, through /api/v1 on port 8080 instead of MQTT on 1883.</text>
+  <text x="30" y="656" class="note">Topic, table and node names are from the ThingsBoard 4.3.1.9 source in your clone.</text>
+</svg>

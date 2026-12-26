@@ -1,0 +1,79 @@
+// Vitals simulator for ONE patient.
+// Runs inside ThingsBoard as the script of a "generator" rule node (language: TBEL).
+// Copy everything in this file into the node's "Generator" function box.
+//
+// Every tick it sends the seven NEWS2 inputs as telemetry of the node's device.
+// Each value starts from the previous tick's value (prevMsg), so readings
+// drift gradually like a real patient instead of jumping at random.
+
+// ---- Scenario --------------------------------------------------------------
+// "stable"        : every value wanders around the healthy baselines below
+// "deteriorating" : SpO2 and blood pressure fall; heart rate, breathing rate
+//                   and temperature rise
+// Saving the rule chain restarts the generator, so values start again from
+// the baselines.
+var scenario = "stable";
+
+// ---- Healthy baselines -----------------------------------------------------
+var baseHR   = 78.0;   // heart rate, beats/min
+var baseRR   = 16.0;   // respiration rate, breaths/min
+var baseSpO2 = 97.0;   // oxygen saturation, %
+var baseSBP  = 122.0;  // systolic blood pressure, mmHg
+var baseTemp = 36.8;   // temperature, degrees C
+
+// ---- Change per tick when deteriorating ------------------------------------
+// With a 5-second period, SpO2 -0.1 per tick is -1.2 % per minute, so it goes
+// from 97 to 90 in about 6 minutes. Use smaller numbers for a slower decline.
+var driftHR   = 0.5;
+var driftRR   = 0.1;
+var driftSpO2 = -0.1;
+var driftSBP  = -0.3;
+var driftTemp = 0.02;
+
+// One step of a value: either pulled back toward its baseline (stable) or
+// pushed along its drift (deteriorating), plus random noise of +/- noise,
+// kept inside [lo, hi] and rounded to one decimal place.
+function step(prev, base, drift, noise, deteriorating, lo, hi) {
+    var value = prev != null ? prev : base;
+    if (deteriorating) {
+        value = value + drift;
+    } else {
+        value = value + 0.1 * (base - value);
+    }
+    value = value + (Math.random() * 2.0 - 1.0) * noise;
+    // Plain ifs on purpose: TBEL fails with "argument type mismatch" on
+    // Math.max(lo, Math.min(hi, value)) when lo/hi are function parameters.
+    if (value < lo) { value = lo; }
+    if (value > hi) { value = hi; }
+    return toFixed(value, 1);
+}
+
+var deteriorating = scenario == "deteriorating";
+
+//                    previous value        baseline  drift      noise  mode           min    max
+var heartRate   = step(prevMsg.heartRate,   baseHR,   driftHR,   1.5,  deteriorating, 30.0, 180.0);
+var respRate    = step(prevMsg.respRate,    baseRR,   driftRR,   0.5,  deteriorating, 6.0,  40.0);
+var spo2        = step(prevMsg.spo2,        baseSpO2, driftSpO2, 0.3,  deteriorating, 70.0, 100.0);
+var systolicBP  = step(prevMsg.systolicBP,  baseSBP,  driftSBP,  2.0,  deteriorating, 70.0, 220.0);
+var temperature = step(prevMsg.temperature, baseTemp, driftTemp, 0.15, deteriorating, 34.0, 41.0);
+
+// NEWS2 ACVPU: "A" = alert, "C" = new confusion (here: once SpO2 drops below 85).
+// Computed here, not inside the { } below: TBEL misreads a ?: inside a map literal.
+var consciousness = (deteriorating && spo2 < 85) ? "C" : "A";
+
+var msg = {
+    heartRate: heartRate,
+    respRate: respRate,
+    spo2: spo2,
+    systolicBP: systolicBP,
+    temperature: temperature,
+    // NEWS2 "air or oxygen": false = breathing room air
+    onOxygen: false,
+    consciousness: consciousness
+};
+
+return {
+    msg: msg,
+    metadata: { source: "vitals-simulator" },
+    msgType: "POST_TELEMETRY_REQUEST"
+};

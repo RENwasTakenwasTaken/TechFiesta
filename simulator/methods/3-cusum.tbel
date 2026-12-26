@@ -1,0 +1,31 @@
+// ---- CUSUM: adds up small deviations in one direction, so a slow drift builds up. ----
+var limit = 12.4;     // tuned to about 1 false alert per patient per day
+var slack = 0.75;     // deviations smaller than this (in SD) are ignored
+var cap = 15.0;       // stops the sum growing forever, so it can clear after recovery
+var size = [0.0, 0.0, 0.0, 0.0, 0.0];
+var top = 0;
+var up = true;
+for (var i = 0; i < 5; i++) {
+    var s = series[i];
+    var off = s.length - n;
+    var hi = 0.0;
+    var lo = 0.0;
+    for (var t = 0; t < n; t++) {
+        var z = (s[off + t] - mean[i]) / sd[i];
+        hi = hi + z - slack;  if (hi < 0) { hi = 0.0; }  if (hi > cap) { hi = cap; }
+        lo = lo - z - slack;  if (lo < 0) { lo = 0.0; }  if (lo > cap) { lo = cap; }
+        var back = n - 1 - t;
+        if (back < 5) {
+            var m = hi > lo ? hi : lo;
+            if (m > size[back]) { size[back] = m; if (back == 0) { top = i; up = hi > lo; } }
+        }
+    }
+}
+var flags = [];
+for (var b = 0; b < 5 && b < n; b++) { flags.push(size[b] > limit); }
+var state = decide(flags, 2);
+var cur = series[top];
+var side = up ? " drifting up" : " drifting down";
+var reason = names[top] + side + ", built-up drift " + toFixed(size[0], 1) + " (limit " + limit + "), now " + cur[cur.length - 1];
+return { msg: { cusum: toFixed(size[0], 2) }, metadata: { method: "CUSUM", state: state, severity: "WARNING",
+    reason: reason, ts: metadata.ts, truth: metadata.truth, since: metadata.since }, msgType: "POST_TELEMETRY_REQUEST" };

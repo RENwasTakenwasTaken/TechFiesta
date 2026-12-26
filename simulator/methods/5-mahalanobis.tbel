@@ -1,0 +1,27 @@
+// ---- Mahalanobis: is this COMBINATION of vitals unusual for this patient? ----
+var limit = 13.3;     // tuned to about 1 false alert per patient per day
+var icov = base.icov; // inverse covariance: how this patient's vitals normally move together
+var flags = [];
+var dist = 0.0;
+var top = 0;
+var topShare = 0.0;
+for (var b = 0; b < 5 && b < n; b++) {
+    var d = [];
+    for (var i = 0; i < 5; i++) { var s = series[i]; d.push(s[s.length - 1 - b] - mean[i]); }
+    var total = 0.0;
+    for (var i = 0; i < 5; i++) {
+        var row = icov[i];
+        var sum = 0.0;
+        for (var j = 0; j < 5; j++) { sum = sum + row[j] * d[j]; }
+        var share = d[i] * sum;              // this vital's part of the distance
+        total = total + share;
+        if (b == 0 && share > topShare) { topShare = share; top = i; }
+    }
+    if (b == 0) { dist = total; }
+    flags.push(total > limit);
+}
+var state = decide(flags, 2);
+var cur = series[top];
+var reason = "unusual combination, distance " + toFixed(dist, 1) + " (limit " + limit + "), mostly " + names[top] + " " + cur[cur.length - 1];
+return { msg: { mahalanobis: toFixed(dist, 2) }, metadata: { method: "Mahalanobis", state: state, severity: "WARNING",
+    reason: reason, ts: metadata.ts, truth: metadata.truth, since: metadata.since }, msgType: "POST_TELEMETRY_REQUEST" };

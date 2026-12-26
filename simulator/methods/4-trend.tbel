@@ -1,0 +1,42 @@
+// ---- Trend forecast: straight line through the last 15 minutes, extended to a danger limit. ----
+var danger = [110.0, 24.0, 90.0, 90.0, 39.0];
+var dir    = [1.0, 1.0, -1.0, -1.0, 1.0];    // which direction is dangerous
+var len = 15;
+var horizon = 25.0;   // only report crossings expected within 25 minutes
+var minT = 2.0;       // the slope must be at least twice its own uncertainty
+var flags = [];
+var bestEta = 999.0;
+var top = 0;
+var topSlope = 0.0;
+for (var b = 0; b < 5 && b + len <= n; b++) {
+    var hit = false;
+    for (var i = 0; i < 5; i++) {
+        var s = series[i];
+        var st = s.length - b - len;
+        var avg = 0.0;
+        for (var t = 0; t < len; t++) { avg = avg + s[st + t]; }
+        avg = avg / len;
+        var sxy = 0.0;
+        for (var t = 0; t < len; t++) { sxy = sxy + (t - 7.0) * s[st + t]; }
+        var slope = sxy / 280.0;             // 280 = sum of (t-7)^2 for 15 points
+        var sse = 0.0;
+        for (var t = 0; t < len; t++) { var r = s[st + t] - avg - slope * (t - 7.0); sse = sse + r * r; }
+        var err = Math.sqrt(sse / 13.0 / 280.0) + 0.000000001;
+        var gap = (danger[i] - (avg + slope * 7.0)) * dir[i];
+        var rate = slope * dir[i];
+        var eta = 999.0;
+        if (gap <= 0) { eta = 0.0; }
+        else if (rate / err > minT) { eta = gap / rate; }
+        if (eta <= horizon) { hit = true; }
+        if (b == 0 && eta < bestEta) { bestEta = eta; top = i; topSlope = slope; }
+    }
+    flags.push(hit);
+}
+var state = decide(flags, 2);
+var cur = series[top];
+var where = dir[top] > 0 ? " above " : " below ";
+var reason = names[top] + where + danger[top] + " expected in about " + toFixed(bestEta, 0) + " min (now " + cur[cur.length - 1] + ", " + toFixed(topSlope, 2) + " per min)";
+if (bestEta == 0) { reason = names[top] + " is already" + where + danger[top]; }
+var shown = bestEta > 60 ? 60.0 : bestEta;   // 60 = "nothing expected"
+return { msg: { trendEtaMin: toFixed(shown, 1) }, metadata: { method: "Trend forecast", state: state, severity: "MAJOR",
+    reason: reason, ts: metadata.ts, truth: metadata.truth, since: metadata.since }, msgType: "POST_TELEMETRY_REQUEST" };
